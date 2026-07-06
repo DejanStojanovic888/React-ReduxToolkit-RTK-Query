@@ -2,16 +2,28 @@
 
 import OrderItem from './OrderItem';
 
-import { useLoaderData } from 'react-router-dom';
+import { useFetcher, useLoaderData } from 'react-router-dom';
 import { getOrder } from '../../services/apiRestaurant';
 import {
   calcMinutesLeft,
   formatCurrency,
   formatDate,
 } from '../../utils/helpers';
+import { useEffect } from 'react';
 
 function Order() {
   const order = useLoaderData();
+
+  // we want to load the menu data in this Order component:
+  // kasnije koristimo "fetcher.data" (linija cca 73)
+//   fetcher.load('/menu') kaže: "pozovi "loader funkciju" rute /menu, ali ne navigiraj me tamo."
+// A loader funkcija te rute je u Menu.jsx
+  const fetcher = useFetcher();
+  useEffect(() => {
+    if (!fetcher.data && fetcher.state === 'idle') {
+      fetcher.load('/menu');
+    }
+  }, [fetcher]);
 
   // Everyone can search for all orders, so for privacy reasons we're gonna gonna exclude names or address, these are only for the restaurant staff
   const {
@@ -55,8 +67,14 @@ function Order() {
       </div>
 
       <ul className="dive-stone-200 divide-y border-b border-t">
+        {/* ovde koristimo "fetcher.data" */}
         {cart.map((item) => (
-          <OrderItem item={item} key={item.id} />
+          <OrderItem 
+            item={item} 
+            key={item.pizzaId} 
+            // ?? []: The nullish coalescing operator. This is the ultimate safety net. It says: "If we couldn't find the pizza ingredients, or if the data isn't loaded yet, just default to an empty array [] so the app doesn't break."
+            isLoadingIngredients={fetcher.state === 'loading'}
+            ingredients={fetcher?.data?.find((i) => i.id === item.pizzaId)?.ingredients ?? []} />
         ))}
       </ul>
 
