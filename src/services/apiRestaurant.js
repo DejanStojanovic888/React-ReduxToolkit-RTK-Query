@@ -36,6 +36,8 @@ export async function createOrder(newOrder) {
   }
 }
 
+// It is using the public demo API from the course project.
+// There is no local backend/server code
 export async function updateOrder(id, updateObj) {
   try {
     const res = await fetch(`${API_URL}/order/${id}`, {

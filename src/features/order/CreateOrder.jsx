@@ -123,7 +123,15 @@ export async function action({ request }) {
   const formData = await request.formData();
   const data = Object.fromEntries(formData);
 
-  const order = {
+//   data = {
+//   customer: "Marko",
+//   phone: "0611234567",
+//   address: "Belgrade, 11000, Serbia",
+//   priority: "false",           // STRING "false", ne boolean false!
+//   cart: '[{"pizzaId":1,...}]', // STRING (JSON.stringify-ovan niz), ne pravi niz!
+//   position: "44.123,20.456",
+// }
+  const order = {  //  Zasto smo ovako kreirali ovaj objekat(objasnjenje je iznad)
     ...data,
     cart: JSON.parse(data.cart),
     priority: data.priority === 'true',
